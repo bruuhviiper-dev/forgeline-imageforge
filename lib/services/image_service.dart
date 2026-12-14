@@ -34,7 +34,8 @@ class ImageService {
     if (src == null) throw Exception('Cannot decode image');
     final ext = p.extension(inputPath).toLowerCase();
     final outDir = await _outputDir();
-    final outPath = p.join(outDir, _outPath('compress.jpg'));
+    final suffix = ext.isNotEmpty ? 'compress$ext' : 'compress.jpg';
+    final outPath = p.join(outDir, _outPath(suffix));
     final encoded = ext == '.png'
         ? img.encodePng(src, level: ((100 - quality) / 11).round())
         : img.encodeJpg(src, quality: quality);

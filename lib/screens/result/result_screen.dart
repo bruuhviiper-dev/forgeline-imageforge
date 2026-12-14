@@ -102,17 +102,23 @@ class _ResultScreenState extends State<ResultScreen> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                FilledButton.icon(
-                  onPressed: _share,
-                  icon: const Icon(Icons.share_rounded),
-                  label: const Text('Share'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.forgeGreen),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _share,
+                    icon: const Icon(Icons.share_rounded),
+                    label: const Text('Share'),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.forgeGreen),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => context.go('/'),
-                  icon: const Icon(Icons.home_rounded),
-                  label: const Text('Back to Home'),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.go('/'),
+                    icon: const Icon(Icons.home_rounded),
+                    label: const Text('Back to Home'),
+                  ),
                 ),
               ],
             ),

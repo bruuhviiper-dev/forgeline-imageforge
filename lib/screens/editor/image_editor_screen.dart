@@ -35,9 +35,9 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> with SingleTicker
   // Compress
   int _quality = 80;
 
-  // Rotate
+  // Rotate: null = rotate selected, true = flip H, false = flip V
   int _rotateDeg = 90;
-  bool _flipH = false;
+  bool? _flipAction;
 
   // Convert
   String _format = 'jpg';
@@ -101,8 +101,8 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> with SingleTicker
           operation = 'compress';
           break;
         case _Tab.rotate:
-          if (_flipH != false) {
-            outPath = await svc.flip(widget.inputPath, _flipH);
+          if (_flipAction != null) {
+            outPath = await svc.flip(widget.inputPath, _flipAction!);
             operation = 'flip';
           } else {
             outPath = await svc.rotate(widget.inputPath, _rotateDeg);
@@ -217,9 +217,9 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> with SingleTicker
                 ),
                 _RotatePanel(
                   rotateDeg: _rotateDeg,
-                  flipH: _flipH,
-                  onRotate: (d) => setState(() { _rotateDeg = d; _flipH = false; }),
-                  onFlip: (h) => setState(() { _flipH = h; }),
+                  flipAction: _flipAction,
+                  onRotate: (d) => setState(() { _rotateDeg = d; _flipAction = null; }),
+                  onFlip: (h) => setState(() { _flipAction = h; }),
                 ),
                 _ConvertPanel(
                   format: _format,
@@ -357,10 +357,10 @@ class _QualityHint extends StatelessWidget {
 
 class _RotatePanel extends StatelessWidget {
   final int rotateDeg;
-  final bool flipH;
+  final bool? flipAction;
   final void Function(int) onRotate;
   final void Function(bool) onFlip;
-  const _RotatePanel({required this.rotateDeg, required this.flipH, required this.onRotate, required this.onFlip});
+  const _RotatePanel({required this.rotateDeg, required this.flipAction, required this.onRotate, required this.onFlip});
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +374,7 @@ class _RotatePanel extends StatelessWidget {
             ActionChip(
               label: Text('$d°'),
               onPressed: () => onRotate(d),
-              backgroundColor: rotateDeg == d && !flipH ? AppColors.forgeGreenLight : null,
+              backgroundColor: rotateDeg == d && flipAction == null ? AppColors.forgeGreenLight : null,
             ),
         ],
       ),
@@ -387,11 +387,12 @@ class _RotatePanel extends StatelessWidget {
           ActionChip(
             label: const Text('Flip Horizontal'),
             onPressed: () => onFlip(true),
-            backgroundColor: flipH ? AppColors.forgeGreenLight : null,
+            backgroundColor: flipAction == true ? AppColors.forgeGreenLight : null,
           ),
           ActionChip(
             label: const Text('Flip Vertical'),
             onPressed: () => onFlip(false),
+            backgroundColor: flipAction == false ? AppColors.forgeGreenLight : null,
           ),
         ],
       ),

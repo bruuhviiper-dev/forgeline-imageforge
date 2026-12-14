@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 
 class MainShell extends StatelessWidget {
   final Widget child;
@@ -49,8 +52,18 @@ class MainShell extends StatelessWidget {
   Future<void> _pickImage(BuildContext context) async {
     final picker = ImagePicker();
     final file = await picker.pickImage(source: ImageSource.gallery);
-    if (file != null && context.mounted) {
-      context.push('/editor', extra: file.path);
+    if (file == null || !context.mounted) return;
+
+    // Copy to temp file — image_picker may return a content:// URI on Android
+    // which File() cannot read directly. XFile.readAsBytes() handles both schemes.
+    final bytes = await file.readAsBytes();
+    final tmpDir = await getTemporaryDirectory();
+    final ext = p.extension(file.path).isNotEmpty ? p.extension(file.path) : '.jpg';
+    final tmpFile = File('${tmpDir.path}/if_input_${DateTime.now().millisecondsSinceEpoch}$ext');
+    await tmpFile.writeAsBytes(bytes);
+
+    if (context.mounted) {
+      context.push('/editor', extra: tmpFile.path);
     }
   }
 }
