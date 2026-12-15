@@ -19,7 +19,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<ImageItem> _items = [];
   bool _loading = true;
-  GoRouter? _router;
+  RouterDelegate<Object>? _delegate;
 
   @override
   void initState() {
@@ -30,18 +30,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Subscribe to GoRouter changes so we reload when returning from editor/result.
-    final newRouter = GoRouter.of(context);
-    if (newRouter != _router) {
-      _router?.removeListener(_onRouteChanged);
-      _router = newRouter;
-      newRouter.addListener(_onRouteChanged);
+    // Listen on routerDelegate (ChangeNotifier) so we reload when route changes.
+    // GoRouter itself is a RouterConfig, not a ChangeNotifier — use the delegate.
+    final newDelegate = GoRouter.of(context).routerDelegate;
+    if (newDelegate != _delegate) {
+      _delegate?.removeListener(_onRouteChanged);
+      _delegate = newDelegate;
+      newDelegate.addListener(_onRouteChanged);
     }
   }
 
   @override
   void dispose() {
-    _router?.removeListener(_onRouteChanged);
+    _delegate?.removeListener(_onRouteChanged);
     super.dispose();
   }
 
