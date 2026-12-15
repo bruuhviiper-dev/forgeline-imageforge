@@ -19,11 +19,34 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<ImageItem> _items = [];
   bool _loading = true;
+  GoRouter? _router;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribe to GoRouter changes so we reload when returning from editor/result.
+    final newRouter = GoRouter.of(context);
+    if (newRouter != _router) {
+      _router?.removeListener(_onRouteChanged);
+      _router = newRouter;
+      newRouter.addListener(_onRouteChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _router?.removeListener(_onRouteChanged);
+    super.dispose();
+  }
+
+  void _onRouteChanged() {
+    if (mounted && !_loading) _load();
   }
 
   Future<void> _load() async {

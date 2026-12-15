@@ -30,6 +30,7 @@
 # in_app_review
 -keep class com.google.android.play.core.review.** { *; }
 -dontwarn com.google.android.play.core.review.**
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
 
 # Keep serializable fields
 -keepclassmembers class * implements java.io.Serializable {

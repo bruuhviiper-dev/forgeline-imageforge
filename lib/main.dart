@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/common/app_state.dart';
 import 'core/billing/purchase_service.dart';
@@ -28,9 +29,30 @@ void main() async {
   );
 }
 
-class ImageForgeApp extends StatelessWidget {
+class ImageForgeApp extends StatefulWidget {
   final AppState appState;
   const ImageForgeApp({super.key, required this.appState});
+
+  @override
+  State<ImageForgeApp> createState() => _ImageForgeAppState();
+}
+
+class _ImageForgeAppState extends State<ImageForgeApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    // Cache the router so it is not recreated on every AppState rebuild.
+    // Recreating GoRouter destroys navigation history (bug: result screen disappears).
+    _router = AppRouter.router(widget.appState);
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +63,7 @@ class ImageForgeApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: state.themeMode,
-      routerConfig: AppRouter.router(appState),
+      routerConfig: _router,
     );
   }
 }
