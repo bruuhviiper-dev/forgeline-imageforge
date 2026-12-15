@@ -5,16 +5,19 @@ allprojects {
     }
 }
 
-val newBuildDir: Directory =
-    rootProject.layout.buildDirectory
-        .dir("../../build")
-        .get()
-rootProject.layout.buildDirectory.value(newBuildDir)
+// Redirect all build outputs to E: to avoid filling C: drive
+val eBuildDir = file("E:/forgeline-builds/imageforge")
+rootProject.layout.buildDirectory.value(
+    rootProject.layout.dir(rootProject.provider { eBuildDir })
+)
 
 subprojects {
-    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
-    project.layout.buildDirectory.value(newSubprojectBuildDir)
+    val subBuildDir = File("E:/forgeline-builds/imageforge").resolve(project.name)
+    project.layout.buildDirectory.value(
+        project.layout.dir(project.provider { subBuildDir })
+    )
 }
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

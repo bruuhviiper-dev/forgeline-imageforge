@@ -110,13 +110,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
               const Spacer(),
 
               // CTA
-              FilledButton(
-                onPressed: () {
-                  final product = _annualSelected ? annualProduct : lifetimeProduct;
-                  if (product != null) purchase.purchase(product);
-                },
-                style: FilledButton.styleFrom(backgroundColor: AppColors.forgeGreen),
-                child: Text(_annualSelected ? 'Start Free Trial' : 'Buy Lifetime'),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(
+                  onPressed: () {
+                    final product = _annualSelected ? annualProduct : lifetimeProduct;
+                    if (product != null) purchase.purchase(product);
+                  },
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.forgeGreen),
+                  child: Text(
+                    _annualSelected ? 'Start Free Trial' : 'Buy Lifetime',
+                    style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               TextButton(

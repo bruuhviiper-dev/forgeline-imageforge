@@ -54,16 +54,22 @@ class MainShell extends StatelessWidget {
     final file = await picker.pickImage(source: ImageSource.gallery);
     if (file == null || !context.mounted) return;
 
-    // Copy to temp file — image_picker may return a content:// URI on Android
-    // which File() cannot read directly. XFile.readAsBytes() handles both schemes.
-    final bytes = await file.readAsBytes();
-    final tmpDir = await getTemporaryDirectory();
-    final ext = p.extension(file.path).isNotEmpty ? p.extension(file.path) : '.jpg';
-    final tmpFile = File('${tmpDir.path}/if_input_${DateTime.now().millisecondsSinceEpoch}$ext');
-    await tmpFile.writeAsBytes(bytes);
+    // image_picker_android ≥0.8.9 copies content:// to a file:// cache path.
+    // If the path is still a content:// URI (older plugin or fallback), copy
+    // the bytes ourselves so the rest of the app always gets a plain file path.
+    final String finalPath;
+    if (file.path.startsWith('/')) {
+      finalPath = file.path;
+    } else {
+      final bytes = await file.readAsBytes();
+      final tmpDir = await getTemporaryDirectory();
+      final tmpFile = File('${tmpDir.path}/if_input_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      await tmpFile.writeAsBytes(bytes);
+      finalPath = tmpFile.path;
+    }
 
     if (context.mounted) {
-      context.push('/editor', extra: tmpFile.path);
+      context.push('/editor', extra: finalPath);
     }
   }
 }
