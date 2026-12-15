@@ -147,7 +147,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   static const _benefits = [
     'Unlimited operations per day',
-    'Batch process multiple images',
+    'All output formats — JPG, PNG, WebP, PDF',
     'Lossless PNG export',
   ];
 }

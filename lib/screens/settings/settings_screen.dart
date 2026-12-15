@@ -60,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Icon(Icons.star_outline_rounded, color: AppColors.forgeGreenDark, size: 18),
                 ),
                 title: Text('Upgrade to Pro', style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
-                subtitle: Text('Unlimited operations, batch & more', style: GoogleFonts.inter(fontSize: 12)),
+                subtitle: Text('Unlimited operations & all Pro features', style: GoogleFonts.inter(fontSize: 12)),
                 trailing: FilledButton(
                   onPressed: () => context.push('/paywall'),
                   style: FilledButton.styleFrom(
