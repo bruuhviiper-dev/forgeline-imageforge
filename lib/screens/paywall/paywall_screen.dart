@@ -21,7 +21,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     final annualProduct = purchase.products
-        .where((p) => p.id == PurchaseService.productPro)
+        .where((p) => p.id.endsWith('_annual'))
         .firstOrNull;
     final lifetimeProduct = purchase.products
         .where((p) => p.id == PurchaseService.productLifetime)
