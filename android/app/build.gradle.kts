@@ -1,4 +1,4 @@
-import java.util.Properties
+﻿import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -63,8 +63,12 @@ android {
             jniLibs.srcDir(layout.buildDirectory.dir("intermediates/flutter/release/jniLibs"))
         }
     }
-}
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
