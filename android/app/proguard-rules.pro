@@ -1,4 +1,4 @@
--keep class io.flutter.** { *; }
+﻿-keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 -dontwarn io.flutter.**
 
@@ -44,3 +44,9 @@
 # General Android
 -dontwarn sun.misc.**
 -dontwarn java.lang.instrument.**
+
+# Reduce R8 memory: keep ads SDK classes to avoid deep analysis
+-keep class com.google.ads.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-dontwarn com.google.android.gms.ads.**
+-dontwarn com.google.ads.**
