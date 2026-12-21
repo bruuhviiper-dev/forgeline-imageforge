@@ -51,3 +51,7 @@ app.*.map.json
 
 # Local flutter-plugins
 .flutter-plugins
+
+# Gradle build output
+android/build/
+android/app/build/
