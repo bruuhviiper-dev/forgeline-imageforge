@@ -21,12 +21,14 @@ class MainShell extends StatelessWidget {
 
     return Scaffold(
       body: child,
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF059669),
-        foregroundColor: Colors.white,
-        onPressed: () => _pickImage(context),
-        child: const Icon(Icons.add_photo_alternate_rounded),
-      ),
+      floatingActionButton: idx == 0
+          ? FloatingActionButton(
+              backgroundColor: const Color(0xFF059669),
+              foregroundColor: Colors.white,
+              onPressed: () => _pickImage(context),
+              child: const Icon(Icons.add_photo_alternate_rounded),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: idx,
         onDestinationSelected: (i) {
