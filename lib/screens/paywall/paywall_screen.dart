@@ -85,82 +85,109 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
               const SizedBox(height: 20),
 
-              // Plan selector
-              GestureDetector(
-                onTap: () => setState(() => _annualSelected = true),
-                child: _PlanTile(
-                  selected: _annualSelected,
-                  badge: 'BEST VALUE',
-                  title: 'Annual',
-                  price: annualProduct?.price ?? '—',
-                  sub: '7-day free trial',
+              // Política de Assinaturas: nunca mostramos a oferta de trial sem
+              // o preço REAL. Sem produtos carregados → estado de carregamento.
+              if (annualProduct == null && lifetimeProduct == null) ...[
+                const Spacer(),
+                const Center(child: CircularProgressIndicator()),
+                const SizedBox(height: 14),
+                Text(
+                  'Loading subscription options…\nConnect to the internet and try again.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(fontSize: 13, color: scheme.secondary),
                 ),
-              ),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () => setState(() => _annualSelected = false),
-                child: _PlanTile(
-                  selected: !_annualSelected,
-                  title: 'Lifetime',
-                  price: lifetimeProduct?.price ?? '—',
-                  sub: 'One-time purchase',
-                ),
-              ),
-
-              const Spacer(),
-
-              if (_annualSelected)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.forgeGreenLight,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                        color: AppColors.forgeGreen.withValues(alpha: 0.4)),
+                const Spacer(),
+              ] else ...[
+                // Plan selector
+                if (annualProduct != null)
+                  GestureDetector(
+                    onTap: () => setState(() => _annualSelected = true),
+                    child: _PlanTile(
+                      selected: _annualSelected,
+                      badge: 'BEST VALUE',
+                      title: 'Annual',
+                      price: annualProduct.price,
+                      sub: '7 days free, then ${annualProduct.price}/year',
+                    ),
                   ),
+                if (annualProduct != null) const SizedBox(height: 8),
+                if (lifetimeProduct != null)
+                  GestureDetector(
+                    onTap: () => setState(() => _annualSelected = false),
+                    child: _PlanTile(
+                      selected: !_annualSelected || annualProduct == null,
+                      title: 'Lifetime',
+                      price: lifetimeProduct.price,
+                      sub: 'One-time purchase',
+                    ),
+                  ),
+
+                const Spacer(),
+
+                // Termos do trial — só com o preço real.
+                if (_annualSelected && annualProduct != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.forgeGreenLight,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: AppColors.forgeGreen.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      '7-day free trial, then ${annualProduct.price}/year. '
+                      'The subscription auto-renews at ${annualProduct.price}/year '
+                      'unless cancelled at least 24h before the renewal date. '
+                      'Cancel anytime in Google Play before the trial ends to avoid charges.',
+                      style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AppColors.forgeGreenDark,
+                          fontWeight: FontWeight.w500),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+
+                // CTA
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: () {
+                      final product = (_annualSelected && annualProduct != null)
+                          ? annualProduct
+                          : lifetimeProduct;
+                      if (product != null) purchase.purchase(product);
+                    },
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.forgeGreen),
+                    child: Text(
+                      (_annualSelected && annualProduct != null)
+                          ? 'Start Free Trial'
+                          : 'Buy Lifetime',
+                      style: GoogleFonts.inter(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => purchase.restore(),
+                  child: Text('Restore purchases',
+                      style: TextStyle(color: scheme.secondary, fontSize: 12)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    annualProduct != null
-                        ? '7-day free trial, then ${annualProduct.price}/year. Cancel anytime in Google Play before the trial ends.'
-                        : '7-day free trial. Cancel anytime before the trial ends to avoid charges.',
-                    style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppColors.forgeGreenDark,
-                        fontWeight: FontWeight.w500),
+                    (_annualSelected && annualProduct != null)
+                        ? 'After your 7-day free trial, you will be charged ${annualProduct.price} per year automatically. Subscriptions auto-renew unless cancelled at least 24h before renewal. Manage in Google Play.'
+                        : 'One-time purchase. No subscription.',
+                    style: GoogleFonts.inter(fontSize: 10, color: scheme.secondary),
                     textAlign: TextAlign.center,
                   ),
                 ),
-
-              // CTA
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: () {
-                    final product = _annualSelected ? annualProduct : lifetimeProduct;
-                    if (product != null) purchase.purchase(product);
-                  },
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.forgeGreen),
-                  child: Text(
-                    _annualSelected ? 'Start Free Trial' : 'Buy Lifetime',
-                    style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => purchase.restore(),
-                child: Text('Restore purchases', style: TextStyle(color: scheme.secondary, fontSize: 12)),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'Subscriptions auto-renew unless cancelled 24h before renewal. Manage in Google Play.',
-                  style: GoogleFonts.inter(fontSize: 10, color: scheme.secondary),
-                  textAlign: TextAlign.center,
-                ),
-              ),
+              ],
             ],
           ),
         ),
